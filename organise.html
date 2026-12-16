@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F9DCCF">
+<meta name="robots" content="noindex">
+<title>Santa.Invite · Organiser's desk</title>
+<link rel="manifest" href="manifest.json?v=2.1.0">
+<link rel="icon" href="icon-192.png?v=2.1.0">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=2.1.0">
+<link rel="stylesheet" href="scene.css?v=2.1.0">
+<style>
+body{min-height:100vh;font-size:15.5px;line-height:1.45}
+.wrap{position:relative;z-index:2;max-width:520px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 20px calc(40px + env(safe-area-inset-bottom))}
+.toprow{display:flex;justify-content:space-between;align-items:center}
+.toprow small{font-size:10px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--red)}
+.ver{font-size:10px;font-weight:600;letter-spacing:.14em;color:var(--cocoa2);opacity:.7}
+h1{font-family:var(--poster);font-weight:400;text-transform:uppercase;font-size:clamp(58px,18vw,96px);line-height:.86;margin:10px 0 8px;position:relative;display:inline-block}
+h1 .sticker{position:absolute;right:-26px;bottom:-14px;background:var(--gold);font-family:var(--sans);font-weight:600;font-size:10.5px;letter-spacing:.12em;padding:6px 8px;border-radius:999px;transform:rotate(10deg);box-shadow:0 2px 0 var(--gold2);white-space:nowrap}
+.lede{font-family:var(--serif);font-style:italic;font-size:17px;color:var(--cocoa2);max-width:380px}
+.card{position:relative;background:var(--cream);border-radius:8px;padding:22px 18px 18px;margin-top:22px;box-shadow:0 10px 26px rgba(59,29,26,.12)}
+.card::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 27px,rgba(214,60,51,.06) 27px 28px);border-radius:8px;pointer-events:none}
+.card > *{position:relative}
+.tape{position:absolute;top:-9px;width:64px;height:22px;background:rgba(214,60,51,.85);transform:rotate(-4deg);z-index:2}
+.tape::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 3px,rgba(255,255,255,.14) 3px 4px)}
+.tape.l{left:24px}.tape.r{right:24px;transform:rotate(5deg)}
+h2{display:flex;align-items:baseline;gap:10px;font-family:var(--poster);font-weight:400;font-size:28px;line-height:1;text-transform:uppercase;margin-bottom:14px}
+h2 b{font-weight:400;color:var(--red);font-size:34px}
+.field{display:block;margin-bottom:14px}
+.field span{display:block;font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--cocoa2);margin-bottom:2px}
+input,textarea,select{width:100%;background:transparent;border:0;border-bottom:2px solid rgba(59,29,26,.2);color:var(--cocoa);font:inherit;font-size:18px;padding:9px 2px;border-radius:0;outline:none;-webkit-appearance:none}
+input:focus,textarea:focus{border-bottom-color:var(--red)}
+input::placeholder,textarea::placeholder{color:rgba(59,29,26,.38)}
+textarea{min-height:120px;resize:vertical;border:2px solid rgba(59,29,26,.18);border-radius:8px;padding:10px}
+select{border:2px solid rgba(59,29,26,.18);border-radius:8px;padding:12px}
+.namebox{display:flex;gap:10px;align-items:flex-end}
+.err{min-height:20px;font-family:var(--serif);font-style:italic;color:var(--red);font-size:14.5px;margin-top:6px}
+.err.info{color:var(--cocoa2)}
+.chips{display:flex;flex-wrap:wrap;gap:9px;margin-top:10px}
+.chip{position:relative;display:inline-flex;align-items:center;gap:2px;background:#fff;border:1.5px solid rgba(59,29,26,.12);padding:6px 4px 6px 12px;border-radius:2px;font-family:var(--poster);font-size:17px;text-transform:uppercase;letter-spacing:.02em;box-shadow:0 2px 0 rgba(59,29,26,.12);animation:pop .3s cubic-bezier(.3,1.6,.5,1);max-width:100%}
+.chip::before{content:"";position:absolute;right:30px;top:-3px;bottom:-3px;width:5px;background:var(--red);opacity:.85}
+.chip:nth-child(3n){transform:rotate(-1.5deg)}.chip:nth-child(3n+1){transform:rotate(1deg)}
+.chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-right:10px}
+.chip button{width:30px;height:30px;border:0;background:none;color:var(--cocoa2);font-size:18px;line-height:1;cursor:pointer;border-radius:50%;flex:none}
+@keyframes pop{from{transform:scale(.5) rotate(-12deg);opacity:0}}
+.chip.plain{animation:none;padding:6px 12px;font-family:var(--sans);font-weight:600;font-size:16px;text-transform:none;letter-spacing:0}.chip.plain::before{display:none}.chip.plain span{padding-right:0}
+.count{font-family:var(--serif);font-style:italic;color:var(--cocoa2);margin-top:12px}
+.link{background:none;border:0;color:var(--red);font:600 14px var(--sans);cursor:pointer;padding:8px 0;text-decoration:underline;text-underline-offset:3px}
+.big{width:100%;min-height:60px;font-size:18px;margin-top:4px}
+.note{font-size:13px;color:var(--cocoa2);text-align:center;margin-top:12px}
+.banner{background:var(--red);color:var(--cream);padding:10px 12px;border-radius:8px;font-size:14px;margin-top:16px}
+.progress{display:flex;align-items:center;gap:12px;margin:4px 0 12px}
+.progress .bar{flex:1;height:8px;background:rgba(59,29,26,.08);border-radius:8px;overflow:hidden}
+.progress .bar i{display:block;height:100%;background:var(--gold);border-radius:8px;transition:width .4s}
+.progress span{font-size:13px;font-weight:600;color:var(--cocoa2);white-space:nowrap}
+.row{padding:12px 0;border-bottom:1.5px dashed rgba(59,29,26,.15)}
+.row:last-child{border-bottom:0}
+.row .nm{font-family:var(--poster);font-size:24px;text-transform:uppercase;line-height:1.05;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .line2{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px}
+.st{font-size:10.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:rgba(59,29,26,.45)}
+.st.sent{color:var(--green)}.st.upd{color:var(--red)}
+.acts{display:flex;gap:8px}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tools .btn{width:100%}
+.foot{margin-top:30px;text-align:center;font-size:12px;color:var(--cocoa2);opacity:.8}
+.hide{display:none!important}
+.opt{display:block;width:100%;text-align:left;background:#fff;border:1.5px solid rgba(59,29,26,.14);color:var(--cocoa);border-radius:10px;padding:12px 14px;font:inherit;cursor:pointer;margin-bottom:10px}
+.opt b{display:block;font-family:var(--poster);font-weight:400;font-size:19px;text-transform:uppercase}
+.opt span{font-size:13px;color:var(--cocoa2)}
+/* draw show */
+.drawfx{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;background:rgba(249,220,207,.94)}
+.drawfx.on{display:flex}
+.jarbox{position:relative;width:240px;text-align:center}
+.jar{width:240px;height:270px;overflow:visible;transform-origin:50% 100%}
+.jar.shake{animation:jshake .5s ease-in-out}
+@keyframes jshake{20%{transform:rotate(-9deg)}45%{transform:rotate(8deg)}70%{transform:rotate(-5deg)}90%{transform:rotate(2deg)}}
+.dlid{transition:transform .5s cubic-bezier(.3,1.5,.5,1)}
+.dlid.up{transform:translateY(-140px) rotate(-18deg)}
+.dmsg{font-family:var(--poster);font-size:34px;line-height:.95;text-transform:uppercase;margin-top:18px;min-height:66px}
+.dmsg small{display:block;font-family:var(--serif);font-style:italic;text-transform:none;font-size:16px;color:var(--cocoa2);margin-top:6px}
+.dnum{position:absolute;left:0;right:0;top:40px;font-family:var(--poster);font-size:200px;line-height:1;color:rgba(214,60,51,.12);-webkit-text-stroke:2px rgba(214,60,51,.45);opacity:0;pointer-events:none}
+.dnum.go{animation:dn .7s cubic-bezier(.2,.8,.3,1)}
+@keyframes dn{0%{opacity:0;transform:scale(.4)}30%{opacity:1;transform:scale(1.05)}100%{opacity:0;transform:scale(1.25)}}
+.fly{position:fixed;z-index:31;background:#fff;border:1.5px solid rgba(59,29,26,.12);font-family:var(--poster);font-size:15px;text-transform:uppercase;padding:4px 10px;border-radius:2px;white-space:nowrap;pointer-events:none;box-shadow:0 3px 8px rgba(59,29,26,.2)}
+@media (prefers-reduced-motion:reduce){.chip{animation:none}.jar.shake{animation:none}.dlid{transition:none}}
+</style>
+</head>
+<body>
+<div id="scene"></div>
+<div class="wrap">
+  <div class="toprow"><small>Organiser's desk</small><span class="ver">v<span id="ver"></span></span></div>
+  <h1 id="title">Fill the jar.</h1>
+  <p class="lede" id="lede">Add everyone, drop the chits in, give it three shakes. Then send each person their own sealed link.</p>
+  <div id="offsite" class="banner hide">You're on a preview copy, not your GitHub page. Links made here won't open for anyone else. Do the real draw on your github.io address.</div>
+  <div id="storageWarn" class="banner hide">This browser isn't saving anything (private mode or storage blocked). Download the backup straight after the draw, or you'll lose the links if this tab closes.</div>
+
+  <div id="setup">
+    <section class="card"><span class="tape l"></span>
+      <h2><b>1</b> The basics</h2>
+      <label class="field"><span>Edition (shown on every chit)</span><input id="label" maxlength="40" autocomplete="off"></label>
+      <label class="field"><span>Budget</span><input id="budget" maxlength="30" autocomplete="off"></label>
+      <label class="field" style="margin-bottom:0"><span>Date &amp; venue (blank = “coming soon”)</span><input id="when" maxlength="60" placeholder="e.g. Fri 26 Dec, 7 pm · Rahul's terrace" autocomplete="off"></label>
+    </section>
+    <section class="card"><span class="tape r"></span>
+      <h2><b>2</b> Who's playing</h2>
+      <form class="namebox" id="addForm" autocomplete="off">
+        <input id="nameIn" maxlength="40" placeholder="Type a name" aria-label="Name" enterkeyhint="done" autocapitalize="words">
+        <button class="btn small" type="submit">Add</button>
+      </form>
+      <div class="err" id="nameErr" role="alert"></div>
+      <div class="chips" id="chips"></div>
+      <p class="count" id="count"></p>
+      <button class="link" id="pasteBtn" type="button">Paste a whole list instead</button>
+      <div id="pasteBox" class="hide" style="margin-top:8px">
+        <textarea id="pasteIn" placeholder="One name per line, or separated by commas"></textarea>
+        <div style="display:flex;gap:10px;margin-top:10px"><button class="btn small" id="pasteAdd" type="button">Add these</button><button class="btn line small" id="pasteCancel" type="button">Cancel</button></div>
+      </div>
+    </section>
+    <section class="card"><span class="tape l"></span>
+      <h2><b>3</b> The draw</h2>
+      <button class="btn red big" id="drawBtn" type="button" disabled>Drop them in &amp; shake</button>
+      <p class="note">One big circle: nobody gets themselves, and no two people get each other. You get one sealed link per person. Even you won't see who got whom.</p>
+    </section>
+  </div>
+
+  <div id="send" class="hide">
+    <section class="card"><span class="tape l"></span>
+      <h2><b>✓</b> Sealed</h2>
+      <p class="lede" style="font-size:15.5px;margin:-6px 0 12px" id="sealedSub"></p>
+      <div class="progress"><div class="bar"><i id="progBar" style="width:0"></i></div><span id="progText"></span></div>
+      <div id="rows"></div>
+      <p class="note">Tap WhatsApp, pick that person's chat, send. Each link opens only their chit.</p>
+    </section>
+    <section class="card"><span class="tape r"></span>
+      <h2>Keep it safe</h2>
+      <div class="tools">
+        <button class="btn line small" id="backupBtn" type="button"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Back up</button>
+        <button class="btn line small" id="fixBtn" type="button"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17l3 3 5.3-5.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg>Fix something</button>
+        <button class="btn line small" id="detailsBtn" type="button"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Date &amp; venue</button>
+        <button class="btn line small" id="resetBtn" type="button"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.3-5.7M4 4v4h4"/></svg>Start over</button>
+      </div>
+    </section>
+  </div>
+  <p class="foot">Santa.Invite · Nothing leaves this phone except the links you send.</p>
+</div>
+
+<div class="drawfx" id="drawfx" aria-hidden="true">
+  <div class="jarbox">
+    <div class="dnum" id="dnum">1</div>
+    <svg class="jar" id="jar" viewBox="0 0 240 270">
+      <defs><pattern id="gp" width="44" height="44" patternUnits="userSpaceOnUse"><rect width="44" height="44" fill="#D63C33"/><path d="M11 6 l2 5.6 5.6 2 -5.6 2 -2 5.6 -2 -5.6 -5.6 -2 5.6 -2z" fill="#FBE3D6"/><circle cx="33" cy="31" r="3" fill="#F2CF6B"/></pattern>
+        <clipPath id="inside"><path d="M38 66 Q30 70 30 92 L30 222 Q30 250 58 250 L182 250 Q210 250 210 222 L210 92 Q210 70 202 66 Z"/></clipPath></defs>
+      <ellipse cx="120" cy="258" rx="100" ry="9" fill="rgba(59,29,26,.14)"/>
+      <path d="M38 66 Q30 70 30 92 L30 222 Q30 250 58 250 L182 250 Q210 250 210 222 L210 92 Q210 70 202 66 Z" fill="rgba(255,255,255,.45)"/>
+      <g id="jarChits" clip-path="url(#inside)"></g>
+      <rect x="74" y="150" width="92" height="52" rx="6" fill="url(#gp)"/><rect x="81" y="157" width="78" height="38" rx="4" fill="#FFF9F1"/>
+      <text x="120" y="171" text-anchor="middle" font-family="SI Sans" font-weight="600" font-size="7.5" fill="#D63C33" letter-spacing="1">SANTA'S</text>
+      <text x="120" y="189" text-anchor="middle" font-family="SI Poster" font-size="18" fill="#3B1D1A">CHITS</text>
+      <path d="M38 66 Q30 70 30 92 L30 222 Q30 250 58 250 L182 250 Q210 250 210 222 L210 92 Q210 70 202 66" fill="none" stroke="#3B1D1A" stroke-width="3"/>
+      <path d="M38 100 Q33 160 40 210" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" opacity=".9"/>
+      <g class="dlid up" id="dlid"><rect x="22" y="44" width="196" height="26" rx="6" fill="#D9A93F"/><rect x="22" y="51" width="196" height="12" fill="url(#gp)"/>
+        <path d="M120 42 C 98 20, 84 38, 100 46 Z" fill="#F2CF6B"/><path d="M120 42 C 142 20, 156 38, 140 46 Z" fill="#D9A93F"/><ellipse cx="120" cy="43" rx="6" ry="5" fill="#C99A35"/></g>
+    </svg>
+    <div class="dmsg" id="dmsg">Dropping them in…</div>
+  </div>
+</div>
+
+<div class="sheet" id="modal" role="dialog" aria-modal="true"><div class="back" id="modalBack"></div><div class="box" id="modalBox" tabindex="-1"></div></div>
+<div class="toast" id="toast" role="status"></div>
+<a id="dl" class="hide"></a>
+
+<script src="core.js?v=2.1.0"></script>
+<script src="scene.js?v=2.1.0"></script>
+<script>
+(function () {
+  "use strict";
+  var CONFIG = { version: "2.1.0", key: "santaInvite.org.v1" };
+  var C = window.SantaCore, SC = window.Scene, SFX = SC.SFX, reduce = SC.reduce;
+  var $ = function (id) { return document.getElementById(id); };
+  $("ver").textContent = CONFIG.version;
+  var bgs = SC.mountBackground($("scene"), { words: ["FILL THE JAR · ", "HO HO HO · SECRET SANTA · ", "NO PEEKING · TELL NO ONE · "], rows: [{ top: "8%", size: 90, dur: 50 }, { top: "48%", size: 130, dur: 64, rev: true }, { top: "84%", size: 80, dur: 44 }], y0: 6, y1: 94, count: 10, seed: 5, keepOut: [6, 0, 94, 100] });
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function firstName(n) { var parts = String(n).split(" ").filter(Boolean); while (parts.length > 1 && /^(dr|mr|mrs|ms|miss|prof|sri|shri|smt)\.?$/i.test(parts[0])) parts.shift(); var f = parts[0] || String(n); return f.length >= 2 ? f : String(n); }
+  document.addEventListener("pointerdown", function () { SFX.unlock(); }, { once: true });
+
+  /* ---------- state ---------- */
+  var storageOk = true, game = null;
+  function load() {
+    try {
+      var raw = localStorage.getItem(CONFIG.key);
+      if (raw) { var g = C.unpackGame(raw); if (g) return g; localStorage.setItem(CONFIG.key + ".unreadable." + Date.now(), raw); }
+      localStorage.setItem(CONFIG.key + ".probe", "1"); localStorage.removeItem(CONFIG.key + ".probe");
+    } catch (e) { storageOk = false; }
+    return null;
+  }
+  function save() { if (!storageOk) return; try { localStorage.setItem(CONFIG.key, C.packGame(game)); } catch (e) { storageOk = false; $("storageWarn").classList.remove("hide"); } }
+  game = load() || C.newGame({ label: "PFC Edition", budget: "₹500", when: "" });
+  if (!storageOk) $("storageWarn").classList.remove("hide");
+  if (location.protocol === "file:" || /^(localhost|127\.0\.0\.1|)$/.test(location.hostname)) $("offsite").classList.remove("hide");
+  window.addEventListener("storage", function (e) { if (e.key === CONFIG.key && e.newValue) { var g = C.unpackGame(e.newValue); if (g) { game = g; render(); } } });
+
+  var toastT;
+  function toast(msg) { var t = $("toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove("on"); }, 2600); }
+
+  /* ---------- setup ---------- */
+  var ERR = { empty: "Type a name first.", noletters: "Names need at least one letter. Santa can't shop for “!!!”.", long: "Keep it under " + C.MAX_NAME + " characters. A nickname works.", dupe: "Two of them? Add an initial so Santa can tell them apart.", toomany: "That's " + C.MAX_PEOPLE + " people. Santa needs a bigger jar." };
+  function countLine(n) { return n === 0 ? "The jar is empty. Santa is lonely." : n === 1 ? "1 chit in. Need at least 3 for a secret." : n === 2 ? "2 chits. One more and it's a proper secret." : n < 6 ? n + " chits in the jar. Cosy. Ready when you are." : n + " chits in the jar. That's a party."; }
+  ["label", "budget", "when"].forEach(function (k) { $(k).addEventListener("input", function () { if (game.targets) return; game[k] = $(k).value.trim(); save(); }); });
+  function renderChips() {
+    $("chips").innerHTML = game.people.map(function (p) { return '<span class="chip"><span>' + esc(p.name) + '</span><button type="button" aria-label="Remove ' + esc(p.name) + '" data-rm="' + esc(p.id) + '">×</button></span>'; }).join("");
+    $("count").textContent = countLine(game.people.length);
+    $("drawBtn").disabled = game.people.length < C.MIN_PEOPLE;
+  }
+  $("chips").addEventListener("click", function (e) { var b = e.target.closest("[data-rm]"); if (!b || game.targets) return; var id = b.getAttribute("data-rm"); game.people = game.people.filter(function (p) { return p.id !== id; }); save(); renderChips(); SFX.paper(); $("nameIn").focus(); });
+  $("addForm").addEventListener("submit", function (e) {
+    e.preventDefault(); if (game.targets) return;
+    var err = C.addPerson(game, $("nameIn").value);
+    if (err) { $("nameErr").textContent = ERR[err] || "That name didn't work."; $("nameErr").classList.remove("info"); return; }
+    $("nameErr").textContent = ""; $("nameIn").value = ""; save(); renderChips(); $("nameIn").focus(); SFX.clink(1); SC.buzz(6);
+  });
+  $("nameIn").addEventListener("input", function () { $("nameErr").textContent = ""; $("nameErr").classList.remove("info"); });
+  $("pasteBtn").onclick = function () { $("pasteBox").classList.remove("hide"); $("pasteBtn").classList.add("hide"); $("pasteIn").focus(); };
+  $("pasteCancel").onclick = function () { $("pasteBox").classList.add("hide"); $("pasteBtn").classList.remove("hide"); };
+  $("pasteAdd").onclick = function () {
+    var names = C.splitList($("pasteIn").value), added = 0, skipped = [];
+    names.forEach(function (n) { var err = C.addPerson(game, n); if (err) skipped.push(n + " (" + ({ dupe: "already in", long: "too long", noletters: "no letters", toomany: "jar full" }[err] || err) + ")"); else added++; });
+    save(); renderChips(); if (added) SFX.rattle();
+    $("pasteIn").value = skipped.length ? skipped.map(function (s) { return s.replace(/ \(.*$/, ""); }).join("\n") : "";
+    $("nameErr").textContent = skipped.length ? "Added " + added + ". Skipped: " + skipped.join(", ") + "." : "";
+    $("nameErr").classList.toggle("info", !!skipped.length && added > 0);
+    if (!skipped.length) { $("pasteBox").classList.add("hide"); $("pasteBtn").classList.remove("hide"); }
+    toast(added ? "Added " + added + (added === 1 ? " name." : " names.") : "Nothing new to add.");
+  };
+
+  /* ---------- the draw: drop in, three shakes, lid on ---------- */
+  var drawing = false;
+  $("drawBtn").onclick = function () {
+    if (drawing || game.targets || game.people.length < C.MIN_PEOPLE) return;
+    game.label = $("label").value.trim(); game.budget = $("budget").value.trim(); game.when = $("when").value.trim();
+    SFX.unlock();
+    var list = game.people.map(function (p) { return '<span class="chip plain"><span>' + esc(p.name) + '</span></span>'; }).join(" ");
+    modal('<div class="kick">Last check</div><h3>Spelled right?</h3><p>These exact names go on the chits and into every message. A typo now means a redraw later.</p><div class="chips" style="margin:6px 0 4px">' + list + '</div><p style="font-size:13px">' + game.people.length + ' people · Budget ' + esc(game.budget || "as agreed") + ' · ' + esc(game.when || "Date & venue: coming soon") + '</p><div class="acts"><button class="btn red" id="spellGo">All correct. Drop them in</button><button class="btn line" data-close>Let me fix something</button></div>', function (box) {
+      box.querySelector("#spellGo").onclick = function () { closeModal(); setTimeout(reallyDraw, reduce ? 0 : 320); };
+    });
+  };
+  function reallyDraw() {
+    if (drawing || game.targets) return;
+    drawing = true;
+    try { C.doDraw(game); } catch (e) { drawing = false; toast("The draw failed. Try again."); return; }
+    save();
+    drawShow(true, function () { drawing = false; render(); window.scrollTo(0, 0); });
+  };
+  function addJarChit(i) {
+    var x = 46 + Math.random() * 132, y = 214 - Math.floor(i / 6) * 12 - Math.random() * 8, rot = Math.random() * 70 - 35;
+    var cols = ["#FFF9F1", "#F2CF6B", "#F3B9A8", "#CDE6D6", "#D63C33", "#FBE3D6"];
+    $("jarChits").insertAdjacentHTML("beforeend", '<g transform="rotate(' + rot.toFixed(0) + ' ' + (x + 14).toFixed(0) + ' ' + (y + 8).toFixed(0) + ')"><rect x="' + x.toFixed(0) + '" y="' + y.toFixed(0) + '" width="28" height="17" fill="' + cols[i % cols.length] + '" stroke="rgba(59,29,26,.15)"/><line x1="' + x.toFixed(0) + '" y1="' + (y + 8.5).toFixed(0) + '" x2="' + (x + 28).toFixed(0) + '" y2="' + (y + 8.5).toFixed(0) + '" stroke="rgba(59,29,26,.18)"/></g>');
+  }
+  function drawShow(fromChips, done) {
+    if (reduce) { toast("Chits drawn and sealed."); return done(); }
+    var fx = $("drawfx"), jar = $("jar"), lid = $("dlid"); fx.classList.add("on"); $("jarChits").innerHTML = ""; lid.classList.add("up");
+    $("dmsg").innerHTML = "Dropping them in…";
+    var jr = jar.getBoundingClientRect(), tx = jr.left + jr.width / 2, ty = jr.top + jr.height * .2;
+    var chips = fromChips ? Array.prototype.slice.call(document.querySelectorAll("#chips .chip")) : [];
+    var n = fromChips ? chips.length : game.people.length, stepMs = Math.min(120, 1400 / Math.max(1, n)), landed = 0;
+    if (!fromChips) { for (var k = 0; k < n; k++) addJarChit(k); return shakes(); }
+    chips.forEach(function (ch, i) {
+      var r = ch.getBoundingClientRect(), top0 = Math.max(-40, Math.min(window.innerHeight, r.top));
+      var f = document.createElement("div"); f.className = "fly"; f.textContent = ch.firstChild.textContent; f.style.left = r.left + "px"; f.style.top = top0 + "px";
+      document.body.appendChild(f);
+      var dx = tx - r.left - r.width / 2, dy = ty - top0;
+      f.animate([{ transform: "translate(0,0) rotate(0) scale(1)" }, { transform: "translate(" + dx * .55 + "px," + (dy * .55 - 90) + "px) rotate(" + (i % 2 ? 200 : -200) + "deg) scale(.8)", offset: .55 }, { transform: "translate(" + dx + "px," + dy + "px) rotate(" + (i % 2 ? 360 : -360) + "deg) scale(.3)", opacity: .2 }], { duration: 700, delay: i * stepMs, easing: "cubic-bezier(.4,0,.6,1)", fill: "forwards" }).onfinish = function () {
+        f.remove(); addJarChit(landed); landed++; SFX.clink(1);
+        if (landed === n) setTimeout(shakes, 250);
+      };
+    });
+    function shakes() {
+      var k = 0;
+      (function one() {
+        k++; var num = $("dnum"); num.textContent = k === 3 ? "3!" : String(k); num.classList.remove("go"); void num.offsetWidth; num.classList.add("go");
+        jar.classList.remove("shake"); void jar.offsetWidth; jar.classList.add("shake"); SFX.rattle(); SC.buzz(14); bgs.kick();
+        $("dmsg").innerHTML = ["Shake…", "Shake…", "Shake!"][k - 1];
+        if (k < 3) setTimeout(one, 620);
+        else setTimeout(function () {
+          lid.classList.remove("up"); setTimeout(function () { SFX.thunk(); SC.buzz(20); }, 260);
+          setTimeout(function () { $("dmsg").innerHTML = "Sealed.<small>Not even you can peek.</small>"; SFX.chime(); }, 420);
+          setTimeout(function () { fx.classList.remove("on"); done(); }, 1900);
+        }, 600);
+      })();
+    }
+  }
+
+  /* ---------- send ---------- */
+  function baseUrl() { var href = location.href.split("#")[0].split("?")[0]; return href.replace(/[^/]*$/, location.protocol === "file:" ? "index.html" : ""); }
+  function messageFor(p) {
+    var link = C.linkFor(game, p.id, baseUrl());
+    var head = p.updated ? "Psst, " + firstName(p.name) + " 🎅 Small change of plans. Here's your UPDATED Secret Santa chit" : "Psst, " + firstName(p.name) + " 🎅 Your Secret Santa chit" + (game.label ? " for " + game.label : "") + " is in the jar";
+    return head + ". Open it somewhere private and give it three shakes:\n\n" + link + "\n\nIt's yours only. Don't forward it, and tell no one. Not even your mom.";
+  }
+  function renderSend() {
+    var total = game.people.length, sent = game.people.filter(function (p) { return p.sent; }).length;
+    $("sealedSub").textContent = total + " chits in the jar, lid on. Not even you can peek.";
+    $("progBar").style.width = (total ? sent / total * 100 : 0) + "%";
+    $("progText").textContent = sent === total ? "All sent. Ho ho ho." : sent + " of " + total + " sent";
+    var order = game.people.slice().sort(function (a, b) { return (a.sent - b.sent) || ((b.updated ? 1 : 0) - (a.updated ? 1 : 0)); });
+    $("rows").innerHTML = order.map(function (p) {
+      var st = p.sent ? '<span class="st sent">Sent ✓</span>' : p.updated ? '<span class="st upd">Updated, resend</span>' : '<span class="st">Not sent yet</span>';
+      return '<div class="row"><div class="nm">' + esc(p.name) + '</div><div class="line2">' + st + '<div class="acts"><button class="btn red small" type="button" data-wa="' + esc(p.id) + '" aria-label="Send ' + esc(p.name) + "'s chit on WhatsApp\">" + SC.ICON.wa + 'WhatsApp</button><button class="btn line small" type="button" data-cp="' + esc(p.id) + '" aria-label="Copy ' + esc(p.name) + "'s link\">Copy</button></div></div></div>";
+    }).join("");
+  }
+  $("rows").addEventListener("click", function (e) {
+    var wa = e.target.closest("[data-wa]"), cp = e.target.closest("[data-cp]");
+    if (wa) { var p = C.personById(game, wa.getAttribute("data-wa")); if (!p) return; askSent(p, "wa"); var url = "https://wa.me/?text=" + encodeURIComponent(messageFor(p)); var w = window.open(url, "_blank", "noopener"); if (!w) location.href = url; }
+    else if (cp) { var q = C.personById(game, cp.getAttribute("data-cp")); if (!q) return; copy(messageFor(q), function (ok) { if (ok) askSent(q, "copy"); else showLinkBox(q); }); }
+  });
+  function markSent(p) { p.sent = true; p.updated = false; save(); SFX.tick(); setTimeout(renderSend, 300); }
+  function askSent(p, how) {
+    var fn = esc(firstName(p.name));
+    var lead = how === "wa" ? "WhatsApp opens with the message ready. Pick <b>" + esc(p.name) + "</b>'s chat, check the name at the top, then send." : "Copied. Paste it into <b>" + esc(p.name) + "</b>'s chat only, check the name at the top, then send.";
+    modal('<div class="kick">' + (how === "wa" ? "Sending" : "Copied") + '</div><h3>Sent to ' + fn + '?</h3><p>' + lead + '</p><p style="font-size:13px">Sent it to the wrong chat? Tap “Wrong chat” and redraw before anyone opens it.</p><div class="acts"><button class="btn red" id="sentYes">Yes, sent to ' + fn + '</button><button class="btn line" id="sentNo">Not yet</button><button class="btn line" id="sentWrong" style="color:var(--red);border-color:rgba(214,60,51,.4)">Wrong chat</button></div>', function (box) {
+      box.querySelector("#sentYes").onclick = function () { closeModal(); markSent(p); toast("Ticked " + firstName(p.name) + ". " + (game.people.filter(function (x) { return !x.sent; }).length - 1 > 0 ? (game.people.filter(function (x) { return !x.sent; }).length - 1) + " to go." : "That's everyone. Ho ho ho.")); };
+      box.querySelector("#sentNo").onclick = function () { closeModal(); };
+      box.querySelector("#sentWrong").onclick = function () { closeModal(); setTimeout(function () { wrongChat(p); }, reduce ? 0 : 320); };
+    });
+  }
+  function wrongChat(p) {
+    modal('<div class="kick">Oops</div><h3>Wrong chat</h3><p>Ask that person not to open it (or delete it for everyone in WhatsApp). If they might have seen it, the only safe fix is a full redraw with fresh links for everyone.</p><div class="acts"><button class="btn red" id="wcRedraw">Redraw everyone</button><button class="btn line" data-close>They didn\'t open it</button></div>', function (box) {
+      box.querySelector("#wcRedraw").onclick = function () { closeModal(); setTimeout(fixRedraw, reduce ? 0 : 320); };
+    });
+  }
+  function copy(text, cb) {
+    function fallback() { try { var ta = document.createElement("textarea"); ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, text.length); var ok = document.execCommand("copy"); ta.remove(); cb(ok); } catch (e) { cb(false); } }
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(function () { cb(true); }, fallback); else fallback();
+  }
+  function showLinkBox(p) { modal('<div class="kick">Copy it by hand</div><h3>Browser said no</h3><p>Press and hold the text below, Select all, Copy, then paste it to ' + esc(firstName(p.name)) + ' only.</p><textarea readonly style="min-height:150px">' + esc(messageFor(p)) + '</textarea><div class="acts"><button class="btn red" id="hbSent">Sent to ' + esc(firstName(p.name)) + '</button><button class="btn line" data-close>Not yet</button></div>', function (box) { box.querySelector("#hbSent").onclick = function () { closeModal(); markSent(p); }; }); }
+
+  /* ---------- modal (bottom sheet) ---------- */
+  var lastFocus = null;
+  function modal(html, onBind) {
+    lastFocus = document.activeElement;
+    $("modalBox").innerHTML = '<span class="tape"></span><div class="grab"></div>' + html;
+    var m = $("modal"); m.classList.add("on"); requestAnimationFrame(function () { m.classList.add("show"); $("modalBox").focus(); });
+    Array.prototype.forEach.call($("modalBox").querySelectorAll("[data-close]"), function (b) { b.onclick = closeModal; });
+    if (onBind) onBind($("modalBox"));
+  }
+  function closeModal() { var m = $("modal"); m.classList.remove("show"); setTimeout(function () { m.classList.remove("on"); $("modalBox").innerHTML = ""; }, reduce ? 0 : 300); if (lastFocus && lastFocus.focus) lastFocus.focus(); }
+  $("modalBack").onclick = closeModal;
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && $("modal").classList.contains("on")) closeModal(); });
+
+  /* ---------- downloads ---------- */
+  function download(name, text) { try { var a = $("dl"); a.href = URL.createObjectURL(new Blob([text], { type: "application/json" })); a.download = name; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000); return true; } catch (e) { toast("Download blocked by this browser."); return false; } }
+  function stamp() { var d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+  $("backupBtn").onclick = function () { if (download("santa-invite-backup-" + stamp() + ".json", JSON.stringify({ app: "santa-invite", v: 1, savedAt: new Date().toISOString(), game: C.packGame(game) }))) toast("Backup saved. Keep it private: it can rebuild every link."); };
+  function settingsJson() { return JSON.stringify({ activeDraw: game.drawId || "", label: game.label || "", budget: game.budget || "", when: game.when || "" }, null, 2) + "\n"; }
+
+  /* ---------- fixes ---------- */
+  $("fixBtn").onclick = function () {
+    modal('<div class="kick">Fix something</div><h3>What happened?</h3><p>Each fix changes as few chits as possible.</p>' +
+      '<button class="opt" data-f="resend"><b>Someone lost their link</b><span>Just send it again from the list. Same link, same name.</span></button>' +
+      '<button class="opt" data-f="drop"><b>Someone dropped out</b><span>Their Santa gets a new chit. Only one person needs a new link.</span></button>' +
+      '<button class="opt" data-f="late"><b>Someone joined late</b><span>They slot into the circle. Two people get links.</span></button>' +
+      '<button class="opt" data-f="redraw"><b>Redraw everyone</b><span>Fresh chits for all. Use if a chit was seen by the wrong person.</span></button>' +
+      '<button class="opt" data-f="restore"><b>Restore a backup</b><span>On a new phone, or after clearing the browser.</span></button>' +
+      '<div class="acts"><button class="btn line" data-close>Close</button></div>', function (box) {
+        box.addEventListener("click", function (e) {
+          var b = e.target.closest("[data-f]"); if (!b) return; var f = b.getAttribute("data-f");
+          if (f === "resend") { closeModal(); toast("Tap WhatsApp next to their name again."); }
+          if (f === "drop") fixDrop(); if (f === "late") fixLate(); if (f === "redraw") fixRedraw(); if (f === "restore") fixRestore();
+        });
+      });
+  };
+  function fixDrop() {
+    if (game.people.length <= C.MIN_PEOPLE) { modal('<div class="kick">Hmm</div><h3>Too few to drop</h3><p>With only ' + game.people.length + ' people left, removing one would leave no secret at all. Add someone instead, or start over.</p><div class="acts"><button class="btn" data-close>OK</button></div>'); return; }
+    var opts = game.people.map(function (p) { return '<option value="' + esc(p.id) + '">' + esc(p.name) + '</option>'; }).join("");
+    modal('<div class="kick">Dropout</div><h3>Who dropped out?</h3><select id="dropSel">' + opts + '</select><p style="margin-top:12px">Heads-up: you\'ll see whose chit changed, which tells you one pairing (who had the dropout). Everyone else stays secret.</p><div class="acts"><button class="btn red" id="dropGo">Take them out of the jar</button><button class="btn line" data-close>Cancel</button></div>', function (box) {
+      box.querySelector("#dropGo").onclick = function () { var id = box.querySelector("#dropSel").value, who = C.personById(game, id).name; try { var sp = C.dropOut(game, id); save(); closeModal(); renderSend(); toast(who + " is out. Send " + firstName(sp.name) + " their updated chit."); } catch (e) { toast("Couldn't do that: " + e.message); } };
+    });
+  }
+  function fixLate() {
+    modal('<div class="kick">Late joiner</div><h3>Who joined?</h3><input id="lateIn" maxlength="40" placeholder="Their name"><div class="err" id="lateErr"></div><p>They join the circle after a random person. You\'ll send two links: one to them, one updated chit to whoever now gets them. That shows you one pairing.</p><div class="acts"><button class="btn red" id="lateGo">Drop them in</button><button class="btn line" data-close>Cancel</button></div>', function (box) {
+      var inp = box.querySelector("#lateIn"); setTimeout(function () { inp.focus(); }, 60);
+      box.querySelector("#lateGo").onclick = function () { try { var r = C.lateJoin(game, inp.value); save(); closeModal(); renderSend(); toast("Welcome, " + firstName(r[1].name) + ". Send their chit, and " + firstName(r[0].name) + "'s updated one."); } catch (e) { box.querySelector("#lateErr").textContent = ERR[e.message] || "That didn't work."; } };
+    });
+  }
+  function fixRedraw() {
+    modal('<div class="kick">Redraw</div><h3>Shake it all again?</h3><p>Every chit changes and everyone needs a new link. Old links keep their old names unless you cancel them with the settings file you\'ll get next (upload it to GitHub), so tell the group to ignore old chits.</p><div class="acts"><button class="btn red" id="rdGo">Redraw all ' + game.people.length + '</button><button class="btn line" data-close>Cancel</button></div>', function (box) {
+      box.querySelector("#rdGo").onclick = function () {
+        try { C.doDraw(game); save(); } catch (e) { toast("Redraw failed."); return; }
+        closeModal();
+        drawShow(false, function () {
+          renderSend();
+          modal('<div class="kick">Fresh chits</div><h3>Sealed again.</h3><p>To make old links say “Cancelled”, download this file and upload it to your GitHub repo (replace settings.json). Optional, but neat.</p><div class="acts"><button class="btn" id="setDl">Download settings.json</button><button class="btn line" data-close>Skip</button></div>', function (b2) {
+            b2.querySelector("#setDl").onclick = function () { download("settings.json", settingsJson()); closeModal(); toast("Upload settings.json to GitHub to cancel old chits."); };
+          });
+        });
+      };
+    });
+  }
+  function fixRestore() {
+    modal('<div class="kick">Backup</div><h3>Restore it</h3><p>Pick the santa-invite-backup file. It replaces whatever is on this phone now.</p><input type="file" id="bkIn" accept=".json,application/json" style="border:0;font-size:14px"><div class="err" id="bkErr"></div><div class="acts"><button class="btn line" data-close>Cancel</button></div>', function (box) {
+      box.querySelector("#bkIn").onchange = function (e) {
+        var f = e.target.files && e.target.files[0]; if (!f) return;
+        if (f.size > 500000) { box.querySelector("#bkErr").textContent = "That file is far too big to be a backup."; return; }
+        var r = new FileReader();
+        r.onload = function () { try { var j = JSON.parse(r.result), g = j && j.app === "santa-invite" ? C.unpackGame(j.game) : null; if (!g) throw new Error("bad"); game = g; save(); closeModal(); render(); toast("Backup restored. " + g.people.length + " chits are back."); } catch (x) { box.querySelector("#bkErr").textContent = "That doesn't look like a Santa.Invite backup."; } };
+        r.readAsText(f);
+      };
+    });
+  }
+  $("detailsBtn").onclick = function () {
+    modal('<div class="kick">Date &amp; venue</div><h3>Update every chit</h3><p>Links already sent show what you entered at the draw. Change it here, download settings.json and upload it to your GitHub repo: every chit updates, no resending.</p><label class="field"><span>Budget</span><input id="dBudget" maxlength="30" value="' + esc(game.budget) + '"></label><label class="field"><span>Date &amp; venue</span><input id="dWhen" maxlength="60" value="' + esc(game.when) + '" placeholder="e.g. Fri 26 Dec, 7 pm · Rahul\'s terrace"></label><div class="acts"><button class="btn" id="dGo">Save &amp; download settings.json</button><button class="btn line" data-close>Cancel</button></div>', function (box) {
+      box.querySelector("#dGo").onclick = function () { game.budget = box.querySelector("#dBudget").value.trim(); game.when = box.querySelector("#dWhen").value.trim(); save(); download("settings.json", settingsJson()); closeModal(); toast("Upload settings.json to GitHub. Every chit updates."); };
+    });
+  };
+  $("resetBtn").onclick = function () {
+    modal('<div class="kick">Careful</div><h3>Empty the jar?</h3><p>This wipes the draw from this phone. Links you already sent keep working and keep their names. Download a backup first if you might need a fix later.</p><div class="acts"><button class="btn" id="bk2">Download backup first</button><button class="btn red" id="rsGo">Empty the jar</button><button class="btn line" data-close>Cancel</button></div>', function (box) {
+      box.querySelector("#bk2").onclick = function () { $("backupBtn").click(); };
+      box.querySelector("#rsGo").onclick = function () { game = C.newGame({ label: game.label, budget: game.budget, when: game.when }); save(); closeModal(); render(); toast("Jar emptied. Add your people."); };
+    });
+  };
+
+  /* ---------- render ---------- */
+  function render() {
+    var drawn = !!game.targets;
+    $("setup").classList.toggle("hide", drawn); $("send").classList.toggle("hide", !drawn);
+    $("title").textContent = drawn ? "Send them." : "Fill the jar.";
+    $("lede").textContent = drawn ? "Each person gets their own link. Nobody else's." : "Add everyone, drop the chits in, give it three shakes. Then send each person their own sealed link.";
+    if (drawn) renderSend(); else { $("label").value = game.label; $("budget").value = game.budget; $("when").value = game.when; renderChips(); }
+  }
+  render();
+  window.__org = { game: function () { return game; }, CONFIG: CONFIG };
+})();
+</script>
+</body>
+</html>

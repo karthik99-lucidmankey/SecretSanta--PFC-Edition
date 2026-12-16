@@ -1,0 +1,14 @@
+{
+  "name": "Santa.Invite",
+  "short_name": "Santa.Invite",
+  "description": "Secret Santa chits in a jar. Three shakes.",
+  "start_url": "./organise.html",
+  "display": "standalone",
+  "background_color": "#F9DCCF",
+  "theme_color": "#F9DCCF",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

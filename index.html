@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#F9DCCF">
+<meta name="robots" content="noindex">
+<title>Your Secret Santa chit</title>
+<meta name="description" content="Your chit is in the jar. Three shakes. Somewhere private.">
+<meta property="og:title" content="Your Secret Santa chit is in the jar">
+<meta property="og:description" content="Three shakes. Somewhere private. No peeking.">
+<meta property="og:image" content="https://karthik99-lucidmankey.github.io/santa-invite/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="manifest.json?v=2.1.0">
+<link rel="icon" href="icon-192.png?v=2.1.0">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=2.1.0">
+<link rel="preload" href="anton.woff?v=2.1.0" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="scene.css?v=2.1.0">
+<style>
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
+#app{position:fixed;inset:0;overflow:hidden}
+
+/* header */
+.top{position:absolute;left:22px;right:22px;top:calc(14px + env(safe-area-inset-top));display:flex;justify-content:space-between;align-items:flex-start;gap:12px;z-index:5;pointer-events:none}
+.top small{font-size:10px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--red);line-height:1.5;max-width:50%}
+.forTag{display:flex;align-items:center;gap:6px;background:var(--cream);padding:5px 12px 5px 8px;border-radius:4px 14px 14px 4px;box-shadow:0 2px 0 rgba(59,29,26,.12);transform:rotate(3deg);max-width:52%}
+.forTag::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--blush);box-shadow:inset 0 0 0 1.5px var(--gold2);flex:none}
+.forTag b{font-family:var(--poster);font-weight:400;font-size:17px;letter-spacing:.02em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.forTag i{font-style:normal;font-size:9.5px;font-weight:600;letter-spacing:.16em;color:var(--red)}
+.head{position:absolute;left:0;right:0;top:calc(58px + env(safe-area-inset-top));text-align:center;z-index:5;pointer-events:none}
+.head h1{font-family:var(--poster);font-weight:400;text-transform:uppercase;font-size:clamp(52px,17vw,92px);line-height:.88;letter-spacing:.005em;display:inline-block;position:relative}
+.head h1 .w{display:inline-block}
+.head h1.swap .w{animation:wordIn .42s cubic-bezier(.3,1.5,.5,1)}
+@keyframes wordIn{from{transform:translateY(22px) rotate(-4deg);opacity:0}}
+.sticker{position:absolute;right:-34px;bottom:-22px;background:var(--gold);font-family:var(--sans);font-weight:600;font-size:10.5px;letter-spacing:.12em;padding:6px 8px;border-radius:999px;transform:rotate(12deg);box-shadow:0 2px 0 var(--gold2);white-space:nowrap}
+.sticker.upd{background:var(--red);color:var(--cream);box-shadow:0 2px 0 var(--red2)}
+.pips{display:flex;justify-content:center;gap:10px;margin-top:10px}
+.pip{width:30px;height:20px;border-radius:2px;border:2px dashed rgba(59,29,26,.3);display:grid;place-items:center;font-family:var(--poster);font-size:12px;color:rgba(59,29,26,.35);transition:background .2s,border-color .2s,color .2s,transform .3s cubic-bezier(.3,1.7,.5,1)}
+.pip.on{background:var(--red);border:2px solid var(--red);color:var(--cream);transform:rotate(-6deg) scale(1.08)}
+.pip.on:nth-child(2){transform:rotate(5deg) scale(1.08)}
+.pip.on:nth-child(3){background:var(--gold);border-color:var(--gold2);color:var(--cocoa)}
+
+canvas{position:absolute;inset:0;width:100%;height:100%;z-index:3}
+.flash{position:absolute;left:0;right:0;top:50%;text-align:center;font-family:var(--poster);font-size:min(62vw,300px);line-height:1;color:rgba(214,60,51,.14);-webkit-text-stroke:2px rgba(214,60,51,.45);z-index:2;pointer-events:none;opacity:0;transform:translateY(-50%)}
+.flash.go{animation:flash .9s cubic-bezier(.2,.8,.3,1)}
+@keyframes flash{0%{opacity:0;transform:translateY(-50%) scale(.4) rotate(-10deg)}25%{opacity:1;transform:translateY(-50%) scale(1.05) rotate(3deg)}100%{opacity:0;transform:translateY(-50%) scale(1.25) rotate(6deg)}}
+
+.hint{position:absolute;left:0;right:0;bottom:calc(84px + env(safe-area-inset-bottom));text-align:center;font-size:15px;line-height:1.35;padding:0 34px;z-index:6;pointer-events:none;min-height:40px}
+.hint b{color:var(--red)}
+#btn{position:absolute;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:6}
+#btn:active{transform:translateX(-50%) translateY(2px)}
+.corner{position:absolute;bottom:calc(25px + env(safe-area-inset-bottom));z-index:6}
+.corner.l{left:16px}.corner.r{right:16px}
+@media (max-width:360px){#btn{padding:0 18px;font-size:15px}.corner.l{left:10px}.corner.r{right:10px}.hint{font-size:14px}}
+
+/* chit card */
+.chit{position:absolute;left:50%;top:52%;z-index:7;width:var(--S);height:calc(var(--S) * .7);margin-left:calc(var(--S) / -2);margin-top:calc(var(--S) * -.35);perspective:1100px;display:none;touch-action:none;cursor:grab}
+.chit.on{display:block}
+.card{position:absolute;inset:0;transform-style:preserve-3d}
+.half{position:absolute;left:0;right:0;height:50%;overflow:hidden}
+.bot{bottom:0;background:var(--cream);border-radius:0 0 6px 6px;box-shadow:0 22px 40px rgba(59,29,26,.28)}
+.bot::before,.face.out::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 23px,rgba(214,60,51,.08) 23px 24px)}
+.flap{position:absolute;left:0;right:0;top:0;height:50%;transform-origin:50% 100%;transform-style:preserve-3d;transform:rotateX(var(--fa,-180deg)) translateZ(-.8px)}
+.face{position:absolute;inset:0;-webkit-backface-visibility:hidden;backface-visibility:hidden;overflow:hidden}
+.face.in{border-radius:6px 6px 0 0;background-color:var(--red);background-image:linear-gradient(180deg,rgba(185,47,39,0) 10%,rgba(160,38,31,.92) 62%),var(--pat);background-size:auto,44px 44px;color:var(--cream);display:flex;flex-direction:column;justify-content:flex-end;padding:0 22px 14px}
+.face.in small{font-size:10px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.face.in p{font-family:var(--serif);font-style:italic;font-size:19px;line-height:1.2;margin-top:3px}
+.face.out{transform:rotateX(180deg);border-radius:0 0 6px 6px;background:var(--cream);padding:0 22px;display:flex;flex-direction:column;justify-content:center}
+.ctape{position:absolute;top:-8px;right:30px;width:54px;height:34px;background:rgba(214,60,51,.88);transform:rotate(9deg)}
+.ctape::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 3px,rgba(255,255,255,.12) 3px 4px)}
+.out .for{font-size:10px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--red);position:relative}
+.out .who{font-family:var(--poster);font-size:34px;line-height:1;text-transform:uppercase;position:relative;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:78%}
+.out .pencil{position:relative;font-family:var(--serif);font-style:italic;font-size:13px;color:#8A6A60;margin-top:6px}
+.out .upd{position:absolute;left:18px;top:10px;font-size:8.5px;font-weight:600;letter-spacing:.18em;color:var(--red);border:1.3px solid var(--red);border-radius:3px;padding:2px 5px;transform:rotate(-4deg);display:none}
+.updated .out .upd{display:block}
+.shade{position:absolute;inset:0;background:var(--cocoa);opacity:var(--sh,0);pointer-events:none;z-index:4}
+.reveal{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 16px;text-align:center}
+.nm{font-family:var(--poster);text-transform:uppercase;font-size:44px;line-height:.98;color:var(--cocoa);white-space:nowrap;clip-path:inset(0 100% 0 0);transition:clip-path .75s cubic-bezier(.6,.1,.3,1);position:relative;padding:0 2px}
+.nm.in{clip-path:inset(0 0 0 0)}
+.squig{width:46%;height:8px;margin-top:4px;opacity:0;transition:opacity .3s .7s}
+.meta{margin-top:6px;font-size:9.5px;line-height:1.4;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--red);opacity:0;transition:opacity .4s .6s;max-width:100%}
+.nm.in ~ .squig,.nm.in ~ .meta{opacity:1}
+.ctimer{position:absolute;left:14%;right:14%;bottom:-18px;height:3px;border-radius:3px;background:rgba(59,29,26,.12);overflow:hidden;opacity:0;transition:opacity .3s}
+.chit.open .ctimer{opacity:1}
+.ctimer i{display:block;height:100%;background:var(--gold2);transform-origin:left}
+.bit{position:absolute;z-index:8;pointer-events:none}
+
+/* message card (errors / landing) */
+.msg{position:absolute;inset:0;z-index:8;display:none;align-items:center;justify-content:center;padding:24px}
+.msg.on{display:flex}
+.mcard{position:relative;width:min(340px,100%);background:var(--cream);border-radius:6px;padding:26px 22px 22px;box-shadow:0 22px 44px rgba(59,29,26,.25);transform:rotate(-2deg)}
+.mcard::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 23px,rgba(214,60,51,.08) 23px 24px);border-radius:6px;pointer-events:none}
+.mcard .ctape{right:auto;left:50%;margin-left:-27px;transform:rotate(-4deg)}
+.mcard small{position:relative;font-size:10px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--red)}
+.mcard h2{position:relative;font-family:var(--poster);font-weight:400;font-size:44px;line-height:.92;text-transform:uppercase;margin:8px 0 10px}
+.mcard p{position:relative;font-size:14.5px;line-height:1.5;color:var(--cocoa2)}
+.mcard a{color:var(--red);font-weight:600}
+
+/* "is this you?" gate */
+.gate{position:absolute;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%) rotate(-1.5deg);z-index:9;width:min(330px,calc(100% - 40px));background:var(--cream);border-radius:8px;padding:18px 18px 16px;box-shadow:0 18px 40px rgba(59,29,26,.28);display:none;text-align:center}
+.gate.on{display:block;animation:gateIn .45s cubic-bezier(.3,1.5,.5,1)}
+@keyframes gateIn{from{transform:translateX(-50%) translateY(30px) rotate(-6deg);opacity:0}}
+.gate .ctape{right:auto;left:50%;margin-left:-27px;transform:rotate(-4deg)}
+.gate small{font-size:10px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--red)}
+.gate h2{font-family:var(--poster);font-weight:400;font-size:34px;line-height:.95;text-transform:uppercase;margin:6px 0 4px;overflow-wrap:anywhere}
+.gate p{font-size:14px;color:var(--cocoa2);line-height:1.4}
+.gate .row{display:flex;gap:10px;margin-top:14px}
+.gate .row .btn{flex:1;padding:0 12px;min-height:48px}
+body.gated .hint,body.gated #btn{visibility:hidden}
+/* rules sheet list */
+.rules{list-style:none;margin-top:12px;border-top:1.5px dashed rgba(59,29,26,.18)}
+.rules li{display:grid;grid-template-columns:34px 1fr;padding:10px 0;border-bottom:1.5px dashed rgba(59,29,26,.18)}
+.rules .n{font-family:var(--poster);font-size:26px;color:var(--red);line-height:1}
+.rules .h{font-weight:600;font-size:15.5px;line-height:1.25}
+.rules .j{font-family:var(--serif);font-style:italic;font-size:14px;color:var(--cocoa2);margin-top:2px}
+.sheet .sign{font-family:var(--poster);font-size:24px;text-transform:uppercase;margin-top:14px;line-height:1}
+.sheet .sign span{color:var(--red)}
+</style>
+</head>
+<body>
+<noscript><div class="noscript">This chit needs JavaScript turned on to come out of the jar.</div></noscript>
+<div id="app">
+  <div id="scene"></div>
+  <div class="top"><small id="lbl">Secret Santa</small><span class="forTag" id="forTag"><i>FOR</i><b id="forName">You</b></span></div>
+  <div class="head" id="head"><h1 id="h1"><span class="w" id="hw">Shake it.</span><span class="sticker" id="stk">3 SHAKES</span></h1>
+    <div class="pips" aria-hidden="true"><span class="pip">1</span><span class="pip">2</span><span class="pip">3</span></div></div>
+  <div class="flash" id="flash" aria-hidden="true">1</div>
+  <canvas id="cv" aria-hidden="true"></canvas>
+
+  <div class="chit" id="chit" role="group" aria-label="Your chit">
+    <div class="card">
+      <div class="half bot">
+        <div class="reveal"><div class="nm" id="nm"></div>
+          <svg class="squig" viewBox="0 0 200 8" preserveAspectRatio="none" aria-hidden="true"><path d="M2 5 Q 20 1 38 5 T 74 5 T 110 5 T 146 5 T 198 4" stroke="#F2CF6B" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>
+          <div class="meta" id="meta"></div></div>
+        <span class="shade" id="shBot"></span></div>
+      <div class="flap" id="flap">
+        <div class="face in"><small id="hoho">Ho ho ho</small><p>You're Secret Santa for…</p><span class="shade"></span></div>
+        <div class="face out"><span class="ctape"></span><span class="upd">UPDATED CHIT</span><div class="for">This chit is for</div><div class="who" id="whoOut"></div><div class="pencil">Not you? Put it back. Santa's watching.</div><span class="shade"></span></div>
+      </div>
+      <div class="ctimer"><i id="ctimer"></i></div>
+    </div>
+  </div>
+
+  <div class="msg" id="msg"><div class="mcard" role="note"><span class="ctape"></span><small id="mk">Secret Santa</small><h2 id="mh"></h2><p id="mp"></p></div></div>
+
+  <div class="gate" id="gate" role="dialog" aria-labelledby="gateH"><span class="ctape"></span><small>Before you shake</small><h2 id="gateH">Are you Karthik?</h2><p id="gateP">This chit is for one person only.</p><div class="row"><button class="btn" id="gateYes" type="button">Yes, it's me</button><button class="btn line" id="gateNo" type="button">Nope</button></div></div>
+  <p class="hint" id="hint" aria-live="polite"></p>
+  <button class="ico corner l" id="rulesBtn" type="button" aria-label="Rules">Rules</button>
+  <button class="btn" id="btn" type="button"></button>
+  <button class="ico corner r" id="snd" type="button" aria-label="Sound on" aria-pressed="true"></button>
+</div>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="rulesTitle">
+  <div class="back" id="sheetBack"></div>
+  <div class="box" id="sheetBox" tabindex="-1"><span class="tape"></span><div class="grab"></div>
+    <div class="kick" id="rulesKick">The rules</div><h3 id="rulesTitle">Read fast.<br>Obey faster.</h3>
+    <ol class="rules" id="rulesList"></ol>
+    <p class="sign">Ho ho ho.<br><span>See you at the reveal.</span></p>
+    <div class="acts"><button class="btn" id="sheetClose" type="button">Got it</button></div>
+  </div>
+</div>
+<div class="rotate" aria-hidden="true">Turn your phone upright<small>The jar doesn't fit sideways.</small></div>
+<div class="sr" id="sr" aria-live="assertive"></div>
+
+<script src="core.js?v=2.1.0"></script>
+<script src="scene.js?v=2.1.0"></script>
+<script>
+(function () {
+"use strict";
+var CONFIG = { name: "Santa.Invite", version: "2.1.0", openSeconds: 8, storeKey: "santaInvite.v1" };
+var C = window.SantaCore, SC = window.Scene, SFX = SC.SFX, buzz = SC.buzz, reduce = SC.reduce;
+var $ = function (id) { return document.getElementById(id); };
+function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+function first(n) { var parts = String(n).split(" ").filter(Boolean); while (parts.length > 1 && /^(dr|mr|mrs|ms|miss|prof|sri|shri|smt)\.?$/i.test(parts[0])) parts.shift(); var f = parts[0] || String(n); return f.length >= 2 ? f : String(n); }
+var app = $("app");
+app.style.setProperty("--pat", "url(\"" + SC.PAT_URL + "\")");
+var bg = SC.mountBackground($("scene"), { keepOut: [14, 28, 86, 76] });
+
+/* ---------- storage (works without it) ---------- */
+var store = { sound: true, chits: {} }, storeOk = true;
+try { var raw = localStorage.getItem(CONFIG.storeKey); if (raw) { var s0 = JSON.parse(raw); if (s0 && typeof s0 === "object") { store.sound = s0.sound !== false; store.chits = s0.chits && typeof s0.chits === "object" ? s0.chits : {}; } } } catch (e) { storeOk = false; }
+function save() { if (!storeOk) return; try { localStorage.setItem(CONFIG.storeKey, JSON.stringify(store)); } catch (e) { storeOk = false; } }
+SC.setSound(store.sound);
+function paintSound() { $("snd").innerHTML = store.sound ? SC.ICON.soundOn : SC.ICON.soundOff; $("snd").setAttribute("aria-pressed", store.sound ? "true" : "false"); $("snd").setAttribute("aria-label", store.sound ? "Sound on" : "Sound off"); }
+paintSound();
+$("snd").onclick = function () { store.sound = !store.sound; SC.setSound(store.sound); save(); paintSound(); if (store.sound) SFX.clink(1); };
+
+/* ---------- read the link ---------- */
+window.addEventListener("hashchange", function () { location.reload(); });
+var m = (location.hash || "").match(/[#&]c=([^&]*)/), res = null;
+try { res = m ? C.open(decodeURIComponent(m[1])) : null; } catch (e) { res = { ok: false, reason: "torn" }; }
+
+function message(h, p, opts) {
+  opts = opts || {};
+  ["head", "cv", "flash", "chit", "btn", "forTag"].forEach(function (id) { $(id).style.display = "none"; });
+  $("rulesBtn").style.display = opts.rules ? "" : "none";
+  $("mh").textContent = h; $("mp").innerHTML = p; $("msg").classList.add("on");
+  $("hint").innerHTML = opts.hint || "";
+  window.__santa = { state: function () { return { S: "message", title: h }; }, CONFIG: CONFIG };
+}
+if (!m) { message("No chit here.", "This page opens Secret Santa chits, but only from the link your organiser sends you. Check your WhatsApp.<br><br>Organising one? <a href=\"organise.html\">Fill the jar here</a>.", { hint: "Tap around. The doodles don't mind." }); return; }
+if (!res || !res.ok) {
+  if (res && res.reason === "future") message("From the future.", "This chit was sealed by a newer version of this page. Close the tab and open the link again.");
+  else message("Torn in transit.", "The link is incomplete or was edited. Ask your organiser to send it again, and tap it straight from the message.", { hint: "No peeking at anyone else's either." });
+  return;
+}
+var D = res.data, key = D.drawId + "|" + C.nameKey(D.giver), mem = store.chits[key] || null;
+if (mem && mem.rev > D.rev) { message("Older chit.", "You've already opened a newer chit for <b>" + esc(D.giver) + "</b> on this phone. Use the newest link from your organiser. This one is void.", { hint: "Santa updated the list. Twice, apparently." }); return; }
+
+/* ---------- optional settings.json (cancel old draws / update details) ---------- */
+function loadSettings(cb) {
+  if (location.protocol === "file:") return cb(null);
+  var done = false, t = setTimeout(function () { if (!done) { done = true; cb(null); } }, 2500);
+  try { fetch("settings.json?ts=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { if (!done) { done = true; clearTimeout(t); cb(j); } }).catch(function () { if (!done) { done = true; clearTimeout(t); cb(null); } }); }
+  catch (e) { if (!done) { done = true; clearTimeout(t); cb(null); } }
+}
+
+/* ======================= the jar ======================= */
+var cv = $("cv"), ctx = cv.getContext("2d"), W = 0, H = 0, dpr = 1;
+var COLORS = ["#FFF9F1", "#F2CF6B", "#F3B9A8", "#CDE6D6", "#FFF9F1", "#D63C33", "#FBE3D6"];
+var chits = [], mine = null, jar = { off: 0, v: 0, a: 0, target: 0, rot: 0, bob: 0 }, lid = { y: 0, x: 0, r: 0, off: false, hop: 0 };
+var S = "shake", count = 0, lastShake = 0, side = 0, drag = null, auto = null, last = 0, idleT = 0, lastClink = 0, gx = 0, gy = 1500, hasMotion = false;
+var canvasPat = null, patImg = new Image();
+patImg.onload = function () { var c = document.createElement("canvas"); c.width = 44; c.height = 44; var x = c.getContext("2d"); x.fillStyle = "#D63C33"; x.fillRect(0, 0, 44, 44); x.drawImage(patImg, 0, 0); canvasPat = ctx.createPattern(c, "repeat"); };
+patImg.src = SC.PAT_URL;
+
+function geo() {
+  var jw = Math.max(120, Math.min(230, W * .58, (H - 236 - 172) / 1.08)), jh = jw * 1.08;
+  var cx = W / 2 + jar.off, top = Math.max(226, Math.min(H * .4, H - jh - 168)), bottom = top + jh;
+  return { cx: cx, jw: jw, jh: jh, top: top, bottom: bottom, l: cx - jw / 2 + 12, r: cx + jw / 2 - 12, b: bottom - 12, cr: jw * .2, ceil: top + 24 };
+}
+function resize() {
+  dpr = Math.min(2, window.devicePixelRatio || 1); W = app.clientWidth; H = app.clientHeight;
+  cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  app.style.setProperty("--S", Math.min(330, W - 40) + "px");
+  var g = geo(); $("flash").style.top = (g.top + g.jh * .5) + "px";
+  if (!chits.length) fill(); else chits.forEach(function (c) { c.x = clamp(c.x, g.l + c.r, g.r - c.r); c.y = clamp(c.y, g.ceil + c.r, g.b - c.r); });
+  fitName();
+}
+function fill() {
+  var g = geo(); chits = [];
+  for (var i = 0; i < 16; i++) chits.push({ x: g.l + 18 + Math.random() * (g.r - g.l - 36), y: g.b - 18 - Math.random() * g.jh * .45, vx: 0, vy: 0, a: Math.random() * 6.28, va: 0, r: 15, c: COLORS[i % COLORS.length] });
+  mine = chits[5]; mine.mine = true; mine.c = "#FFF9F1";
+}
+function step(dt) {
+  var prevV = jar.v;
+  if (auto) { auto.t += dt; var k = auto.t / auto.dur; jar.target = Math.sin(k * Math.PI * 4) * 70 * (1 - k); if (k >= 1) { auto = null; jar.target = 0; } }
+  var acc = -340 * (jar.off - jar.target) - 24 * jar.v;
+  jar.v += acc * dt; jar.off += jar.v * dt; jar.a = (jar.v - prevV) / dt; jar.rot = jar.off * .0028;
+  jar.bob = reduce ? 0 : Math.sin(performance.now() / 900) * 2;
+  if (S === "shake" && !drag && !auto && !reduce) { idleT += dt; if (idleT > 6) { idleT = 0; jar.v += 160; setTimeout(function () { jar.v -= 220; }, 140); SFX.clink(.6); } } else idleT = 0;
+  if (lid.hop > 0) lid.hop = Math.max(0, lid.hop - dt * 3.2);
+  var g = geo(), sub = 3, h = dt / sub;
+  for (var s = 0; s < sub; s++) {
+    for (var i = 0; i < chits.length; i++) {
+      var c = chits[i]; if (c.gone) continue;
+      c.vx += (gx - jar.a * .9) * h; c.vy += gy * h;
+      if (c === mine && count >= 2 && S === "shake") { c.vx += (g.cx - c.x) * 40 * h; c.vy += (g.ceil + 22 - c.y) * 60 * h - gy * h * 1.02; c.vx *= .97; c.vy *= .97; }
+      c.vx *= .996; c.vy *= .996; c.x += c.vx * h; c.y += c.vy * h;
+      var e = .35;
+      if (c.x - c.r < g.l) { c.x = g.l + c.r; if (c.vx < 0) c.vx = -c.vx * e + jar.v * .4; }
+      if (c.x + c.r > g.r) { c.x = g.r - c.r; if (c.vx > 0) c.vx = -c.vx * e + jar.v * .4; }
+      if (c.y + c.r > g.b) { c.y = g.b - c.r; if (c.vy > 0) { if (c.vy > 280 && performance.now() - lastClink > 45) { SFX.clink(Math.min(1, c.vy / 900)); lastClink = performance.now(); } c.vy = -c.vy * e; } c.vx *= .96; }
+      if (c.y - c.r < g.ceil) { c.y = g.ceil + c.r; if (c.vy < 0) c.vy = -c.vy * e; }
+      [[g.l + g.cr, g.b - g.cr, -1], [g.r - g.cr, g.b - g.cr, 1]].forEach(function (k) {
+        if ((k[2] < 0 ? c.x < k[0] : c.x > k[0]) && c.y > k[1]) {
+          var dx = c.x - k[0], dy = c.y - k[1], d = Math.hypot(dx, dy), lim = g.cr - c.r;
+          if (d > lim) { var nx = dx / d, ny = dy / d; c.x = k[0] + nx * lim; c.y = k[1] + ny * lim; var vn = c.vx * nx + c.vy * ny; if (vn > 0) { c.vx -= 1.35 * vn * nx; c.vy -= 1.35 * vn * ny; } }
+        }
+      });
+    }
+    for (var a = 0; a < chits.length; a++) for (var b = a + 1; b < chits.length; b++) {
+      var A = chits[a], B = chits[b]; if (A.gone || B.gone) continue;
+      var dx2 = B.x - A.x, dy2 = B.y - A.y, d2 = Math.hypot(dx2, dy2), mn = A.r + B.r;
+      if (d2 > 0 && d2 < mn) {
+        var nx2 = dx2 / d2, ny2 = dy2 / d2, ov = (mn - d2) / 2, wa = A === mine && count >= 2 ? .1 : .5, wb = B === mine && count >= 2 ? .1 : .5;
+        A.x -= nx2 * ov * wa * 2; A.y -= ny2 * ov * wa * 2; B.x += nx2 * ov * wb * 2; B.y += ny2 * ov * wb * 2;
+        var rv = (B.vx - A.vx) * nx2 + (B.vy - A.vy) * ny2;
+        if (rv < 0) { var imp = -1.2 * rv / 2; A.vx -= imp * nx2; A.vy -= imp * ny2; B.vx += imp * nx2; B.vy += imp * ny2; if (-rv > 400 && performance.now() - lastClink > 55) { SFX.clink(.5); lastClink = performance.now(); } }
+      }
+    }
+  }
+  chits.forEach(function (c) { if (!isFinite(c.x) || !isFinite(c.y)) { c.x = g.cx; c.y = g.b - 30; c.vx = c.vy = 0; } c.va += (c.vx * .004 - c.va) * .08; c.a += c.va * dt * 8; });
+}
+function rr(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+function jarPath(g) {
+  var x0 = g.cx - g.jw / 2, x1 = g.cx + g.jw / 2, y0 = g.top + 8, y1 = g.bottom, r = g.cr + 14;
+  ctx.beginPath(); ctx.moveTo(x0 + 14, y0); ctx.quadraticCurveTo(x0, y0 + 4, x0, y0 + 30); ctx.lineTo(x0, y1 - r); ctx.quadraticCurveTo(x0, y1, x0 + r, y1);
+  ctx.lineTo(x1 - r, y1); ctx.quadraticCurveTo(x1, y1, x1, y1 - r); ctx.lineTo(x1, y0 + 30); ctx.quadraticCurveTo(x1, y0 + 4, x1 - 14, y0);
+}
+function drawChit(c) {
+  ctx.save(); ctx.translate(c.x, c.y); ctx.rotate(c.a);
+  ctx.fillStyle = "rgba(59,29,26,.16)"; ctx.fillRect(-15, -8, 32, 19);
+  ctx.fillStyle = c.c; ctx.fillRect(-16, -10, 32, 19);
+  ctx.strokeStyle = c.c === "#D63C33" ? "rgba(255,255,255,.35)" : "rgba(59,29,26,.22)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(-16, -.5); ctx.lineTo(16, -.5); ctx.stroke();
+  if (c.mine) { ctx.fillStyle = "#D63C33"; ctx.fillRect(4, -12, 7, 23); ctx.fillStyle = "#6B5048"; ctx.font = "italic 9px 'SI Serif',serif"; ctx.textAlign = "left"; ctx.fillText(D.giver.charAt(0).toUpperCase(), -11, 6); }
+  ctx.restore();
+}
+function drawLid(g) {
+  var lw = g.jw + 14, lh = 26, x = g.cx - lw / 2 + lid.x, y = g.top - 14 - lid.y - lid.hop * 14;
+  ctx.save(); ctx.translate(x + lw / 2, y + lh / 2); ctx.rotate(lid.r + (lid.hop ? Math.sin(lid.hop * 20) * .05 : 0)); ctx.translate(-lw / 2, -lh / 2);
+  ctx.fillStyle = "rgba(59,29,26,.18)"; rr(2, 4, lw, lh, 6); ctx.fill();
+  ctx.fillStyle = "#D9A93F"; rr(0, 0, lw, lh, 6); ctx.fill();
+  ctx.fillStyle = canvasPat || "#D63C33"; rr(0, 7, lw, 12, 3); ctx.fill();
+  ctx.fillStyle = "rgba(255,255,255,.35)"; rr(8, 2, lw * .5, 3, 2); ctx.fill();
+  var bx = lw / 2, by = -2;
+  ctx.fillStyle = "#F2CF6B"; ctx.beginPath(); ctx.moveTo(bx, by); ctx.bezierCurveTo(bx - 22, by - 22, bx - 36, by - 4, bx - 20, by + 4); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = "#D9A93F"; ctx.beginPath(); ctx.moveTo(bx, by); ctx.bezierCurveTo(bx + 22, by - 22, bx + 36, by - 4, bx + 20, by + 4); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = "#C99A35"; ctx.beginPath(); ctx.ellipse(bx, by, 6, 5, 0, 0, 6.29); ctx.fill();
+  ctx.restore();
+}
+function draw() {
+  var g = geo();
+  ctx.clearRect(0, 0, W, H);
+  ctx.save(); ctx.translate(0, jar.bob); ctx.globalAlpha = S === "folded" || S === "open" ? .3 : 1;
+  var sh = 1 - Math.min(.4, Math.abs(jar.off) / 300);
+  ctx.fillStyle = "rgba(59,29,26,.14)"; ctx.beginPath(); ctx.ellipse(W / 2 + jar.off * .6, g.bottom + 10 - jar.bob, g.jw * .56 * sh, 13 * sh, 0, 0, 6.29); ctx.fill();
+  ctx.translate(g.cx, g.bottom); ctx.rotate(jar.rot); ctx.translate(-g.cx, -g.bottom);
+  jarPath(g); ctx.fillStyle = "rgba(255,255,255,.38)"; ctx.fill();
+  chits.forEach(function (c) { if (!c.gone && c !== mine) drawChit(c); });
+  if (mine && !mine.gone) drawChit(mine);
+  var lw = g.jw * .62, lh = 58, lx = g.cx - lw / 2, ly = g.top + g.jh * .5;
+  ctx.fillStyle = canvasPat || "#D63C33"; rr(lx, ly, lw, lh, 6); ctx.fill();
+  ctx.fillStyle = "#FFF9F1"; rr(lx + 8, ly + 8, lw - 16, lh - 16, 4); ctx.fill();
+  ctx.textAlign = "center"; ctx.fillStyle = "#D63C33"; ctx.font = "600 8px 'SI Sans',sans-serif"; ctx.fillText("SANTA'S", g.cx, ly + 21);
+  ctx.fillStyle = "#3B1D1A"; ctx.font = "20px 'SI Poster',sans-serif"; ctx.fillText("CHITS", g.cx, ly + 41);
+  jarPath(g); ctx.strokeStyle = "#3B1D1A"; ctx.lineWidth = 3; ctx.stroke();
+  ctx.strokeStyle = "rgba(255,255,255,.9)"; ctx.lineCap = "round"; ctx.lineWidth = 6;
+  ctx.beginPath(); ctx.moveTo(g.l + 6, g.top + 48); ctx.quadraticCurveTo(g.l + 1, g.top + g.jh * .45, g.l + 8, g.b - 50); ctx.stroke();
+  ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(g.r - 12, g.top + 56); ctx.lineTo(g.r - 12, g.top + 86); ctx.stroke();
+  ctx.beginPath(); ctx.arc(g.r - 12, g.top + 98, 1.8, 0, 6.29); ctx.fillStyle = "rgba(255,255,255,.9)"; ctx.fill();
+  ctx.save(); ctx.translate(g.cx + g.jw / 2 - 6, g.top + 28); ctx.rotate(.25 + jar.rot * 3);
+  ctx.strokeStyle = "#3B1D1A"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(-6, -4); ctx.lineTo(4, 12); ctx.stroke();
+  ctx.fillStyle = "#FFF9F1"; rr(-2, 10, 46, 20, 3); ctx.fill(); ctx.strokeStyle = "rgba(59,29,26,.25)"; ctx.stroke();
+  ctx.fillStyle = "#8A6A60"; ctx.font = "italic 9.5px 'SI Serif',serif"; ctx.textAlign = "left"; ctx.fillText("no peeking", 2, 24);
+  ctx.restore();
+  if (!lid.off || lid.y < H) drawLid(g);
+  ctx.restore();
+}
+var raf = 0, holding = false, tOpen = 0;
+function loop(ts) {
+  var dt = Math.min(1 / 30, last ? (ts - last) / 1000 : 1 / 60); last = ts;
+  step(dt); draw();
+  if (S === "open") { if (holding) tOpen += dt * 1000; var f = (performance.now() - tOpen) / (CONFIG.openSeconds * 1000); $("ctimer").style.transform = "scaleX(" + (1 - clamp(f, 0, 1)) + ")"; if (f >= 1) putBack(); }
+  raf = requestAnimationFrame(loop);
+}
+
+/* ======================= the three shakes ======================= */
+var HEAD = ["Shake it.", "Again!", "Last one.", "It's out!", "Shh."];
+function setHead(i) { var w = $("hw"); if (w.textContent === HEAD[i]) return; w.textContent = HEAD[i]; var h = $("h1"); h.classList.remove("swap"); void h.offsetWidth; h.classList.add("swap"); $("stk").style.display = i === 0 ? "" : "none"; }
+function pips() { Array.prototype.forEach.call(document.querySelectorAll(".pip"), function (p, i) { p.classList.toggle("on", i < count); }); }
+function flash(n) { var f = $("flash"); f.textContent = n; f.classList.remove("go"); void f.offsetWidth; if (!reduce) f.classList.add("go"); }
+function shake(dir, src) {
+  if (S !== "shake" || gated) return;
+  var now = performance.now(); if (now - lastShake < (src === "motion" ? 520 : 380)) return; lastShake = now;
+  count++; pips(); flash(count === 3 ? "3!" : String(count));
+  dir = dir || (Math.random() < .5 ? -1 : 1); jar.v += dir * 700;
+  chits.forEach(function (c) { if (c.gone) return; c.vy -= 380 + Math.random() * 520; c.vx += (Math.random() - .5) * 500; c.va += (Math.random() - .5) * 2; });
+  SFX.rattle(); buzz(count === 3 ? [16, 30, 26] : 16); bg.kick();
+  if (count === 1) { setHead(1); hint(); }
+  else if (count === 2) { setHead(2); lid.hop = 1; SFX.lidHop(); hint(); }
+  else { setHead(3); S = "pop"; hint(); setTimeout(lidOff, reduce ? 0 : 260); }
+}
+function lidOff() {
+  SFX.pop(); lid.off = true;
+  var t0 = performance.now(), dur = reduce ? 1 : 900;
+  (function f() { var k = Math.min(1, (performance.now() - t0) / dur); lid.y = k * k * 180 + k * 420; lid.x = k * 160; lid.r = k * 2.6; if (k < 1) requestAnimationFrame(f); })();
+  setTimeout(popOut, reduce ? 0 : 160);
+}
+var chitEl = $("chit"), flapEl = $("flap"), openP = 0;
+function setFold(p) { openP = p; var ang = -180 * (1 - p); flapEl.style.setProperty("--fa", ang + "deg"); flapEl.style.setProperty("--sh", (Math.abs(Math.sin(ang * Math.PI / 180)) * .22).toFixed(3)); $("shBot").style.opacity = (p > 0 ? Math.max(0, 1 - p) * .12 : 0).toFixed(3); }
+function fitName() {
+  var n = $("nm"); if (!n || !n.textContent) return;
+  var fs = 48; n.style.fontSize = fs + "px"; var avail = Math.min(330, W - 40) - 36, guard = 0;
+  while (n.scrollWidth > avail && fs > 16 && guard++ < 60) { fs--; n.style.fontSize = fs + "px"; }
+  var w = $("whoOut"); if (w) { var f2 = 34; w.style.fontSize = f2 + "px"; while (w.scrollWidth > w.clientWidth + 1 && f2 > 15) { f2--; w.style.fontSize = f2 + "px"; } }
+}
+function popOut() {
+  var g = geo(), mm = mine; mm.gone = true;
+  chitEl.classList.add("on"); chitEl.classList.remove("open"); setFold(0); $("nm").classList.remove("in"); fitName();
+  var Sz = Math.min(330, W - 40), s0 = 34 / Sz, cx = W / 2, cy = H * .52;
+  chitEl.animate([
+    { transform: "translate(" + (mm.x - cx) + "px," + (mm.y - cy) + "px) scale(" + s0 + ") rotate(" + (mm.a * 57) + "deg)" },
+    { transform: "translate(" + (g.cx - cx + 30) + "px," + (g.top - 170 - cy) + "px) scale(" + s0 * 3 + ") rotate(400deg)", offset: .45 },
+    { transform: "translate(0,0) scale(1.07) rotate(-5deg)", offset: .82 },
+    { transform: "translate(0,0) scale(1) rotate(-2deg)" }
+  ], { duration: reduce ? 1 : 1050, easing: "cubic-bezier(.3,.7,.3,1)", fill: "forwards" }).onfinish = function () { if (S === "pop") { S = "folded"; hint(); SFX.paper(); buzz(8); } };
+}
+var springRaf = 0;
+function springOpen(to, v0, done) {
+  cancelAnimationFrame(springRaf);
+  if (reduce) { setFold(to); if (done) done(); return; }
+  var x = openP, v = v0 || 0, lt = 0;
+  (function f(ts) { var dt = Math.min(.032, lt ? (ts - lt) / 1000 : .016); lt = ts; var acc = -230 * (x - to) - 20 * v; v += acc * dt; x += v * dt; setFold(clamp(x, -.02, 1.08)); if (Math.abs(x - to) < .003 && Math.abs(v) < .03) { setFold(to); if (done) done(); } else springRaf = requestAnimationFrame(f); })(performance.now());
+}
+var celebrated = false;
+function revealed() {
+  if (S !== "folded" && S !== "opening") return;
+  S = "open"; setHead(4); hint(); chitEl.classList.add("open");
+  $("nm").classList.add("in"); $("sr").textContent = "You are Secret Santa for " + D.to + ".";
+  var mm = store.chits[key]; if (mm) { mm.opens = (mm.opens || 0) + 1; save(); }
+  setTimeout(function () { SFX.chime(); buzz([12, 40, 18]); confetti(); }, reduce ? 0 : 450);
+  tOpen = performance.now() + 900;
+}
+function confetti() {
+  if (reduce) return;
+  var r = chitEl.getBoundingClientRect(), cols = ["#D63C33", "#F2CF6B", "#2E7D5B", "#FFF9F1", "#3B1D1A", "#F3B9A8"];
+  for (var i = 0; i < 54; i++) {
+    var d = document.createElement("i"), star = Math.random() < .18;
+    d.className = "bit";
+    if (star) { d.innerHTML = SC.DOODLES.star; d.style.width = "16px"; }
+    else { d.style.width = (5 + Math.random() * 7) + "px"; d.style.height = (8 + Math.random() * 10) + "px"; d.style.background = cols[i % cols.length]; d.style.borderRadius = Math.random() < .3 ? "50%" : "1px"; }
+    d.style.left = (r.left + r.width / 2) + "px"; d.style.top = (r.top + r.height * .3) + "px";
+    app.appendChild(d);
+    var ang = -Math.PI / 2 + (Math.random() - .5) * 2.6, sp = 240 + Math.random() * 320;
+    d.animate([{ transform: "translate(0,0) rotate(0)" }, { transform: "translate(" + Math.cos(ang) * sp * .6 + "px," + Math.sin(ang) * sp * .6 + "px) rotate(" + (Math.random() * 400) + "deg)", offset: .3 }, { transform: "translate(" + Math.cos(ang) * sp + "px," + (Math.sin(ang) * sp + 760) + "px) rotate(" + (Math.random() * 1080) + "deg)" }], { duration: 1700 + Math.random() * 900, easing: "cubic-bezier(.2,.7,.5,1)", fill: "forwards" }).onfinish = function () { this.effect.target.remove(); };
+  }
+}
+function putBack(instant) {
+  if (S !== "open" && S !== "folded" && S !== "opening") return;
+  $("sr").textContent = ""; chitEl.classList.remove("open"); S = "back"; hint(); holding = false;
+  var finish = function () {
+    $("nm").classList.remove("in");
+    var g = geo(), Sz = Math.min(330, W - 40), s0 = 34 / Sz, cx = W / 2, cy = H * .52, quick = instant || reduce;
+    lid.off = false; lid.x = 0; lid.r = 0; lid.y = 260;
+    var t0 = performance.now(), ld = quick ? 1 : 520;
+    chitEl.getAnimations().forEach(function (a) { a.cancel(); });
+    var a = chitEl.animate([{ transform: "translate(0,0) scale(1) rotate(-2deg)" }, { transform: "translate(" + (g.cx - cx) + "px," + (g.top - 120 - cy) + "px) scale(" + s0 * 2.4 + ") rotate(220deg)", offset: .55 }, { transform: "translate(" + (g.cx - cx) + "px," + (g.top + 40 - cy) + "px) scale(" + s0 + ") rotate(360deg)" }], { duration: quick ? 1 : 700, easing: "cubic-bezier(.5,0,.5,1)", fill: "forwards" });
+    var landed = function () {
+      chitEl.classList.remove("on");
+      mine.gone = false; mine.x = g.cx; mine.y = g.top + 46; mine.vx = (Math.random() - .5) * 200; mine.vy = 260;
+      if (!quick) SFX.clink(1);
+      var closeLid = function () { lid.y = 0; lid.hop = quick ? 0 : .6; if (!quick) SFX.thunk(); count = 0; pips(); S = "shake"; setHead(0); hint(true); };
+      if (quick) return closeLid();
+      (function f() { var k = Math.min(1, Math.max(0, (performance.now() - t0 - 200) / ld)); lid.y = 260 * (1 - k) * (1 - k); if (k < 1) requestAnimationFrame(f); else closeLid(); })();
+    };
+    if (quick) landed(); else a.onfinish = landed;
+  };
+  if (instant) { cancelAnimationFrame(springRaf); setFold(0); finish(); return; }
+  SFX.paper(); springOpen(0, 0, finish);
+}
+
+/* ======================= copy ======================= */
+function hint(back) {
+  var h = $("hint"), b = $("btn"), mm = store.chits[key] || {}, opens = mm.opens || 0;
+  if (S === "shake") {
+    if (count === 0) {
+      if (back) h.innerHTML = "Back in the jar, lid on. <b>Three shakes</b> to peek again.";
+      else if (D.rev > 1 && !opens) h.innerHTML = "<b>Plot twist:</b> your chit was updated. Three shakes to see the new name.";
+      else if (opens) h.innerHTML = "Back again? Same name. Santa doesn't do recounts. <b>Three shakes.</b>";
+      else h.innerHTML = hasMotion ? "<b>Shake your phone</b>, or swing the jar with your finger. Three times." : "<b>Swing the jar</b> side to side with your finger. Three times. Somewhere private.";
+    } else if (count === 1) h.innerHTML = "Something rattled. <b>Again.</b>";
+    else h.innerHTML = "Your chit's on top. The lid's loose. <b>One more.</b>";
+    b.innerHTML = SC.ICON.shake + (count === 0 ? "Shake it for me" : count === 1 ? "Shake again" : "Last shake");
+  } else if (S === "pop") { h.innerHTML = "Pop!"; b.textContent = "…"; }
+  else if (S === "folded") { h.innerHTML = "That one's yours. <b>Drag it open</b> like a card."; b.textContent = "Open my chit"; }
+  else if (S === "opening") { h.innerHTML = ""; b.textContent = "…"; }
+  else if (S === "open") { h.innerHTML = "Shh. <b>Hold the chit</b> to keep it open. It jumps back in the jar in a few seconds."; b.textContent = "Put it back"; }
+  else if (S === "back") { h.innerHTML = "Back it goes…"; b.textContent = "…"; }
+  b.disabled = S === "pop" || S === "back" || S === "opening";
+}
+
+/* ======================= input ======================= */
+app.addEventListener("pointerdown", function (e) {
+  if (e.target.closest("button,a,.sheet,.gate") || gated) return;
+  SFX.unlock(); askMotion();
+  if (S === "shake") { drag = { mode: "jar", x0: e.clientX, off0: jar.target }; side = 0; try { app.setPointerCapture(e.pointerId); } catch (x) {} }
+  else if ((S === "folded" || S === "open") && e.target.closest(".chit")) {
+    if (S === "open") { holding = true; return; }
+    cancelAnimationFrame(springRaf);
+    drag = { mode: "fold", y0: e.clientY, p0: openP, ys: [], moved: false }; try { app.setPointerCapture(e.pointerId); } catch (x) {}
+  }
+});
+app.addEventListener("pointermove", function (e) {
+  if (!drag) return;
+  if (drag.mode === "jar") {
+    jar.target = clamp(e.clientX - drag.x0 + drag.off0, -85, 85);
+    var sd = jar.target > 42 ? 1 : jar.target < -42 ? -1 : 0;
+    if (sd && sd !== side) { if (side !== 0) shake(sd, "drag"); side = sd; }
+  } else {
+    if (Math.abs(e.clientY - drag.y0) > 5) drag.moved = true;
+    setFold(clamp(drag.p0 + (drag.y0 - e.clientY) / (Math.min(330, W - 40) * .35 * 1.25), 0, 1.05));
+    drag.ys.push([e.clientY, performance.now()]); if (drag.ys.length > 5) drag.ys.shift();
+  }
+});
+function up() {
+  holding = false;
+  if (!drag) return; var d = drag; drag = null;
+  if (d.mode === "jar") { jar.target = 0; return; }
+  if (S !== "folded") return;
+  var v = 0; if (d.ys.length > 1) { var a = d.ys[0], b = d.ys[d.ys.length - 1]; v = (a[0] - b[0]) / Math.max(1, b[1] - a[1]); }
+  if (openP > .4 || v > .5) { S = "opening"; hint(); SFX.paper(); buzz(8); springOpen(1, v * 6, revealed); }
+  else { springOpen(0, 0); if (!d.moved) { chitEl.animate([{ rotate: "0deg" }, { rotate: "-4deg" }, { rotate: "4deg" }, { rotate: "0deg" }], { duration: 360 }); $("hint").innerHTML = "Not a button. <b>Drag it up</b>, like opening a card."; } else $("hint").innerHTML = "A bit more. <b>Drag it up</b> past halfway."; }
+}
+app.addEventListener("pointerup", up); app.addEventListener("pointercancel", up);
+app.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+$("btn").onclick = function () {
+  SFX.unlock(); askMotion();
+  if (S === "shake") { auto = { t: 0, dur: .5 }; setTimeout(function () { shake(Math.random() < .5 ? 1 : -1, "button"); }, 120); }
+  else if (S === "folded") { S = "opening"; hint(); SFX.paper(); springOpen(1, 0, revealed); }
+  else if (S === "open") putBack();
+};
+
+/* phone shake + tilt */
+var motionAsked = false;
+function onMotion(e) {
+  var ag = e.accelerationIncludingGravity, a = e.acceleration;
+  if (ag && ag.x != null) { if (!hasMotion) { hasMotion = true; if (S === "shake" && count === 0) hint(); } gx = clamp(-ag.x * 100, -800, 800); }
+  var mag = 0, ax = 0;
+  if (a && a.x != null) { mag = Math.hypot(a.x, a.y || 0, a.z || 0); ax = a.x; }
+  else if (ag && ag.x != null) { mag = Math.abs(Math.hypot(ag.x, ag.y || 0, ag.z || 0) - 9.8); ax = ag.x; }
+  if (mag > 13 && S === "shake") { jar.v += (ax > 0 ? -1 : 1) * 300; shake(ax > 0 ? -1 : 1, "motion"); }
+}
+function askMotion() {
+  if (motionAsked) return; motionAsked = true;
+  try { if (window.DeviceMotionEvent && typeof DeviceMotionEvent.requestPermission === "function") DeviceMotionEvent.requestPermission().then(function (r) { if (r === "granted") { hasMotion = true; if (S === "shake" && count === 0) hint(); } }).catch(function () {}); } catch (x) {}
+}
+if (window.DeviceMotionEvent) window.addEventListener("devicemotion", onMotion);
+
+/* privacy: fold away when the page is hidden */
+document.addEventListener("visibilitychange", function () { if (document.hidden && (S === "open" || S === "folded" || S === "opening")) putBack(true); });
+window.addEventListener("pagehide", function () { if (S === "open" || S === "folded" || S === "opening") putBack(true); });
+
+/* "is this you?" gate: stops a chit being opened by the wrong person by accident */
+var gated = false;
+function showGate() {
+  gated = true; document.body.classList.add("gated");
+  $("gateH").textContent = "Are you " + first(D.giver) + "?";
+  $("gateP").textContent = "This chit is for " + D.giver + " only.";
+  $("gateYes").textContent = "Yes, it's me"; $("gateNo").style.display = "";
+  $("gate").classList.add("on");
+}
+$("gateYes").onclick = function () {
+  SFX.unlock(); askMotion(); SFX.clink(1); buzz(8);
+  gated = false; document.body.classList.remove("gated"); $("gate").classList.remove("on");
+  var mm = store.chits[key]; if (mm) { mm.me = true; save(); }
+  hint();
+};
+$("gateNo").onclick = function () {
+  $("gateH").textContent = "Then put it down slowly.";
+  $("gateP").textContent = "This chit belongs to " + first(D.giver) + ". Close this page and tell them it reached you by mistake. Santa's watching.";
+  $("gateYes").textContent = "Wait, it is me"; $("gateNo").style.display = "none";
+};
+
+/* rules sheet */
+function renderRules() {
+  var rules = [
+    ["Budget: " + (D.budget || "as agreed") + ".", D.budget ? "Not a rupee more. Not ₹50 plus “it’s the thought that counts.”" : "Whatever the group agreed. Stick to it."],
+    ["Tell no one who you got.", "Not your group chat. Not your mom."],
+    ["No cash. No gift cards. No re-gifting.", "That Diwali soan papdi box is not a gift."],
+    ["Wrap it. Tag it with their name only.", "“From: ???” is fine. Your own name is not."],
+    ["Date & venue: " + (D.when || "coming soon") + ".", D.when ? "Be there. Gift in hand." : "Faster than a file on eOffice. Promise."]
+  ];
+  $("rulesList").innerHTML = rules.map(function (r, i) { return '<li><span class="n">' + (i + 1) + '</span><div><div class="h">' + esc(r[0]) + '</div><div class="j">' + esc(r[1]) + '</div></div></li>'; }).join("");
+}
+var sheetOpen = false;
+function openSheet() {
+  sheetOpen = true; var s = $("sheet"); s.classList.add("on");
+  if (S === "open" || S === "folded") putBack(true);
+  requestAnimationFrame(function () { s.classList.add("show"); $("sheetBox").focus(); });
+  try { history.pushState({ sheet: 1 }, ""); } catch (e) {}
+}
+function closeSheet(fromPop) {
+  if (!sheetOpen) return; sheetOpen = false; var s = $("sheet"); s.classList.remove("show");
+  setTimeout(function () { s.classList.remove("on"); }, reduce ? 0 : 380);
+  if (!fromPop) { try { history.back(); } catch (e) {} }
+  $("rulesBtn").focus();
+}
+$("rulesBtn").onclick = openSheet; $("sheetClose").onclick = function () { closeSheet(false); }; $("sheetBack").onclick = function () { closeSheet(false); };
+window.addEventListener("popstate", function () { if (sheetOpen) closeSheet(true); });
+document.addEventListener("keydown", function (e) { if (e.key === "Escape" && sheetOpen) closeSheet(false); });
+
+/* ======================= boot ======================= */
+function boot(cfg) {
+  if (cfg && typeof cfg === "object") {
+    if (typeof cfg.activeDraw === "string" && cfg.activeDraw && cfg.activeDraw !== D.drawId) { message("Cancelled.", "Your organiser redrew the names, so this chit doesn't count any more. Look for a newer link from them.", { hint: "Plot twist. Fresh chits all round." }); return; }
+    ["label", "budget", "when"].forEach(function (k) { if (typeof cfg[k] === "string" && cfg[k].trim()) D[k] = cfg[k].trim().slice(0, 80); });
+  }
+  document.title = "A chit for " + first(D.giver);
+  $("lbl").innerHTML = (D.label ? esc(D.label) + "<br>" : "") + "Secret Santa";
+  $("forName").textContent = first(D.giver);
+  $("whoOut").textContent = D.giver;
+  $("hoho").textContent = "Ho ho ho, " + first(D.giver);
+  $("nm").textContent = D.to;
+  $("meta").textContent = "Budget " + (D.budget || "as agreed") + " · Date & venue: " + (D.when || "coming soon");
+  $("rulesKick").textContent = (D.label ? D.label + " · " : "") + "The rules";
+  if (D.rev > 1) { chitEl.classList.add("updated"); $("stk").textContent = "UPDATED"; $("stk").classList.add("upd"); }
+  renderRules();
+  store.chits[key] = { rev: D.rev, opens: mem && mem.rev === D.rev ? (mem.opens || 0) : 0, me: !!(mem && mem.me && mem.rev === D.rev), seenAt: Date.now() };
+  save();
+  resize(); pips(); hint(); raf = requestAnimationFrame(loop);
+  window.addEventListener("resize", resize);
+  if (!(mem && mem.me && mem.rev === D.rev)) showGate();
+  try { document.fonts && document.fonts.ready.then(fitName); } catch (e) {}
+  window.__santa = { state: function () { return { S: S, count: count, D: D, store: store, openP: openP, gated: gated }; }, shake: shake, CONFIG: CONFIG };
+}
+loadSettings(boot);
+})();
+</script>
+</body>
+</html>
